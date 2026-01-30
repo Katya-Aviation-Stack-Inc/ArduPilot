@@ -40,14 +40,19 @@ void GPIO::init()
 void GPIO::pinMode(uint8_t pin, uint8_t output)
 {
     gpio_num_t g = gpio_by_pin_num(pin);
-    if (g != GPIO_NUM_NC) {
+    static gpio_mode_t gpio_mode_cache[GPIO_NUM_MAX];
+    gpio_mode_t target_mode = output ? GPIO_MODE_INPUT_OUTPUT : GPIO_MODE_INPUT;
+
+    if (g != GPIO_NUM_NC &&
+        gpio_mode_cache[g] != target_mode) {
+
         gpio_config_t io_conf = {};
         io_conf.intr_type = GPIO_INTR_DISABLE;
-        io_conf.mode = output ? GPIO_MODE_OUTPUT : GPIO_MODE_INPUT;
+        io_conf.mode = target_mode;
         io_conf.pin_bit_mask = 1ULL<<g;
         io_conf.pull_down_en = output ? GPIO_PULLDOWN_DISABLE : GPIO_PULLDOWN_ENABLE;
         io_conf.pull_up_en = GPIO_PULLUP_DISABLE;
-        gpio_config(&io_conf);
+        gpio_config(&io_conf);        gpio_mode_cache[g] = target_mode;
     }
 }
 
